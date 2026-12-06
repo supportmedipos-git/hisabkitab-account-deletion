@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HisabKitab POS / ThaliBill — Delete Account</title>
+  <meta name="description" content="Request deletion of your HisabKitab POS / ThaliBill account and associated data. We complete verified requests within 14 days." />
+  <style>
+    :root { --red: #dc2626; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --bg: #f8fafc; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; max-width: 720px; margin: 0 auto; padding: 1.5rem 1rem 3rem; line-height: 1.55; color: var(--ink); background: #fff; }
+    h1 { font-size: 1.55rem; margin: 0 0 0.5rem; }
+    h2 { font-size: 1.1rem; margin: 1.6rem 0 0.6rem; }
+    p, li { color: #1e293b; }
+    .muted { color: var(--muted); font-size: 0.95rem; }
+    a { color: var(--red); }
+    .box { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; margin: 1rem 0; }
+    .badge { display: inline-block; background: #fef2f2; color: var(--red); border: 1px solid #fecaca; border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.75rem; }
+    label { display: block; font-size: 0.8rem; font-weight: 700; color: #475569; margin: 0.75rem 0 0.35rem; }
+    input, textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.8rem; font: inherit; }
+    textarea { min-height: 88px; resize: vertical; }
+    button { margin-top: 1rem; width: 100%; border: 0; border-radius: 12px; background: var(--red); color: #fff; font-weight: 700; font-size: 0.95rem; padding: 0.85rem 1rem; cursor: pointer; }
+    button:disabled { opacity: 0.65; cursor: wait; }
+    .ok { display: none; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; border-radius: 12px; padding: 0.9rem 1rem; margin-top: 1rem; }
+    .err { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 12px; padding: 0.9rem 1rem; margin-top: 1rem; }
+    ol { padding-left: 1.2rem; margin: 0.4rem 0; }
+  </style>
+</head>
+<body>
+  <span class="badge">Account deletion · 14 days</span>
+  <h1>Delete your HisabKitab POS / ThaliBill account</h1>
+  <p class="muted">Use this page to request permanent deletion of your restaurant POS account and associated cloud data. You do not need to be logged in.</p>
+
+  <h2>Request deletion (web)</h2>
+  <div class="box">
+    <p class="muted" style="margin-top:0">Submit the form below. After we verify the request, we delete the account and linked cloud data within <strong>14 days</strong>.</p>
+    <form id="delete-form">
+      <label for="email">Google / login email *</label>
+      <input id="email" name="email" type="email" required placeholder="you@gmail.com" autocomplete="email" />
+
+      <label for="mobile">Registered mobile (optional)</label>
+      <input id="mobile" name="mobile" type="tel" inputmode="numeric" maxlength="15" placeholder="10-digit mobile" autocomplete="tel" />
+
+      <label for="restaurant">Shop / restaurant name (optional)</label>
+      <input id="restaurant" name="restaurant" type="text" maxlength="120" placeholder="Shop name" />
+
+      <label for="note">Reason / note (optional)</label>
+      <textarea id="note" name="note" maxlength="500" placeholder="Any extra detail for verification"></textarea>
+
+      <button type="submit" id="submit-btn">Request account deletion</button>
+    </form>
+    <div id="ok" class="ok" role="status"></div>
+    <div id="err" class="err" role="alert"></div>
+  </div>
+
+  <h2>Or delete from the mobile app</h2>
+  <div class="box">
+    <ol>
+      <li>Open the <strong>ThaliBill / HisabKitab POS</strong> Android app.</li>
+      <li>Go to <strong>Settings → Account</strong> (or the sidebar account card).</li>
+      <li>Tap <strong>Delete Account</strong> and confirm.</li>
+      <li>The app removes local login data immediately and sends a cloud deletion request.</li>
+    </ol>
+  </div>
+
+  <h2>What we delete</h2>
+  <ul>
+    <li>User profile and restaurant account login</li>
+    <li>Session / login tokens (Google Sign-In / OAuth, phone auth)</li>
+    <li>Cloud account and device-sync records linked to your email or mobile</li>
+  </ul>
+
+  <h2>What we may keep temporarily</h2>
+  <ul>
+    <li>Payment / subscription receipts required for tax or fraud prevention (up to 90 days, then removed or anonymized)</li>
+    <li>Local POS bills/menu on the device until you clear app data or uninstall</li>
+  </ul>
+
+  <p>We complete verified deletion requests within <strong>14 days</strong>.</p>
+
+  <h2>Contact</h2>
+  <p>
+    Support:
+    <a href="mailto:support.hisabkitabpos@gmail.com?subject=HisabKitab%20POS%20Account%20Deletion%20Request">support.hisabkitabpos@gmail.com</a>
+  </p>
+
+  <script>
+    (function () {
+      var form = document.getElementById('delete-form');
+      var btn = document.getElementById('submit-btn');
+      var ok = document.getElementById('ok');
+      var err = document.getElementById('err');
+
+      function show(el, msg) {
+        ok.style.display = 'none';
+        err.style.display = 'none';
+        el.textContent = msg;
+        el.style.display = 'block';
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        ok.style.display = 'none';
+        err.style.display = 'none';
+        btn.disabled = true;
+        btn.textContent = 'Submitting…';
+
+        var email = String(document.getElementById('email').value || '').trim().toLowerCase();
+        var mobile = String(document.getElementById('mobile').value || '').replace(/\D/g, '').slice(-10);
+        var restaurantName = String(document.getElementById('restaurant').value || '').trim();
+        var note = String(document.getElementById('note').value || '').trim();
+
+        if (!email || email.indexOf('@') < 1) {
+          show(err, 'Please enter a valid email used for login.');
+          btn.disabled = false;
+          btn.textContent = 'Request account deletion';
+          return;
+        }
+
+        try {
+          var res = await fetch('/api/auth/delete-account', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              email: email,
+              googleEmail: email,
+              mobile: mobile || null,
+              restaurantName: restaurantName || null,
+              note: note || null,
+              authMethod: 'web_delete_form',
+              source: 'delete-account.html',
+              requestedAt: new Date().toISOString(),
+            }),
+          });
+          var data = {};
+          try { data = await res.json(); } catch (_) { data = {}; }
+          if (!res.ok || !(data.ok || data.success)) {
+            throw new Error(data.error || data.message || ('Request failed (' + res.status + ')'));
+          }
+          form.reset();
+          show(ok, 'Request received. We will delete your account and linked cloud data within 14 days after verification. A confirmation may be sent to your email if needed.');
+        } catch (ex) {
+          show(err, (ex && ex.message ? ex.message : 'Could not submit right now.') + ' You can also email support.hisabkitabpos@gmail.com with subject “Account Deletion Request”.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Request account deletion';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
